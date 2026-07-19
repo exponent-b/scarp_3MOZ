@@ -1,10 +1,13 @@
 # 무신사
+import os
 import time
 from playwright.sync_api import sync_playwright
 
 
 def search_musinsa(keyword):
     start_count = time.time()
+    # 1. 환경 변수를 통해 Playwright가 브라우저를 찾을 경로를 지정
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "ms-playwright"
 
     products = []
     goods_set = set()
@@ -13,7 +16,18 @@ def search_musinsa(keyword):
 
     with sync_playwright() as p:
 
-        browser = p.chromium.launch(headless=True)
+        # browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(
+           headless=True,
+           args=[
+               "--no-sandbox",
+               "--disable-dev-shm-usage",
+               "--disable-gpu",
+               "--single-process",        # 메모리 절감을 위해 필수
+               "--no-zygote"
+           ]
+        )       
+        
         page = browser.new_page()
 
         api_data = []

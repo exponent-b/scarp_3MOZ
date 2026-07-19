@@ -1,12 +1,15 @@
 import urllib.parse
 from playwright.sync_api import sync_playwright
 import time
+import os
 
 
 # 7p/1000t -> 25
 # 7p/500t -> 23
 def search_olive(keyword, page_count = 7): 
     total_start = time.time()
+    # 1. 환경 변수를 통해 Playwright가 브라우저를 찾을 경로를 지정
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "ms-playwright"
 
     keyword = urllib.parse.quote(keyword)
 
@@ -14,13 +17,26 @@ def search_olive(keyword, page_count = 7):
 
     with sync_playwright() as p:
 
-        browser = p.chromium.launch(
-            headless=True,
-            args=[
-                "--disable-blink-features=AutomationControlled"
-            ]
-        )
+        # browser = p.chromium.launch(
+        #     headless=True,
+        #     args=[
+        #         "--disable-blink-features=AutomationControlled"
+        #     ]
+        # )
 
+
+        browser = p.chromium.launch(
+           headless=True,
+           args=[
+               "--no-sandbox",
+               "--disable-dev-shm-usage",
+               "--disable-gpu",
+               "--single-process",        # 메모리 절감을 위해 필수
+               "--no-zygote"
+           ]
+        )       
+        
+    
         browser_page = browser.new_page(
             viewport={"width":1280, "height":1000
             },

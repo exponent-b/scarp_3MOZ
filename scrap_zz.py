@@ -1,9 +1,13 @@
 from playwright.sync_api import sync_playwright
 import time
+import os
 
 def search_zigzag(keyword):
 
     start = time.time()
+
+    # 1. 환경 변수를 통해 Playwright가 브라우저를 찾을 경로를 지정
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = "ms-playwright"
 
     products = []
     product_set = set()
@@ -12,9 +16,19 @@ def search_zigzag(keyword):
 
     with sync_playwright() as p:
 
+        # browser = p.chromium.launch(headless=True)
+        
         browser = p.chromium.launch(
-            headless=True
-        )
+           headless=True,
+           args=[
+               "--no-sandbox",
+               "--disable-dev-shm-usage",
+               "--disable-gpu",
+               "--single-process",        # 메모리 절감을 위해 필수
+               "--no-zygote"
+           ]
+        )       
+        
 
         page = browser.new_page(
             viewport={"width":1280, "height":1000}
